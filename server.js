@@ -1,16 +1,20 @@
-'use strict';
+import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import favicon from 'serve-favicon';
 
-var express = require('express');
-var fs = require('fs');
-var learnJson = require('./learn.json');
+const require = createRequire(import.meta.url);
+const learnJson = require('./learn.json');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-var app = module.exports = express();
-var favicon = require('serve-favicon');
+const app = express();
 
 app.use(express.static(__dirname));
-app.use(favicon(__dirname + '/site-assets/favicon.ico'));
+app.use(favicon(path.join(__dirname, 'site-assets/favicon.ico')));
 
-Object.defineProperty(module.exports, 'learnJson', {
+Object.defineProperty(app, 'learnJson', {
 	set: function (backend) {
 		learnJson.backend = backend;
 		fs.writeFile(require.resolve('./learn.json'), JSON.stringify(learnJson, null, 2), function (err) {
@@ -20,3 +24,6 @@ Object.defineProperty(module.exports, 'learnJson', {
 		});
 	}
 });
+
+export default app;
+export { learnJson };

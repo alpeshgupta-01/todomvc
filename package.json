@@ -16,16 +16,24 @@
     "learn.json"
   ],
   "scripts": {
-    "server": "node tests/server.js",
+    "start": "cross-env OTEL_SERVICE_NAME=todomvc-server node --require ./otel.cjs server.js",
+    "start:otel": "cross-env OTEL_SERVICE_NAME=todomvc-server OTEL_TRACES_EXPORTER=otlp OTEL_METRICS_EXPORTER=otlp OTEL_LOGS_EXPORTER=otlp OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta OTEL_NODE_DISABLED_INSTRUMENTATIONS=runtime-node node --require ./otel.cjs server.js",
+    "server": "cross-env OTEL_SERVICE_NAME=todomvc-test-server node --require ./otel.cjs tests/server.js",
+    "server:otel": "cross-env OTEL_SERVICE_NAME=todomvc-test-server OTEL_TRACES_EXPORTER=otlp OTEL_METRICS_EXPORTER=otlp OTEL_LOGS_EXPORTER=otlp OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta OTEL_NODE_DISABLED_INSTRUMENTATIONS=runtime-node node --require ./otel.cjs tests/server.js",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
     "test": "start-server-and-test server http://localhost:8000 cy:run",
     "test:all": "start-server-and-test server http://localhost:8000 \"node tests/cya.js\""
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "@opentelemetry/auto-instrumentations-node": "0.55.3",
+    "@opentelemetry/instrumentation-console": "0.4.0",
+    "@opentelemetry/sdk-node": "0.57.2",
+    "express": "^5.2.1",
+    "serve-favicon": "2.5.0"
   },
   "devDependencies": {
+    "cross-env": "7.0.3",
     "cypress": "^15.14.2",
     "minimist": "^1.2.8",
     "start-server-and-test": "^3.0.2"
